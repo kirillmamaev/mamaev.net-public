@@ -1,0 +1,427 @@
+/* ==========================================================================
+   Australian Bush - design tokens
+   Custom properties only. No selectors other than :root and theme switches,
+   so this file is safe to load in any project. Every name is prefixed with
+   --bush- to avoid clashes.
+
+   Layers:
+     1. Palette     raw colours. Prefer the semantic tokens in components.
+     2. Semantic    roles (bg, text, link, focus, buttons, status). Switch with the theme.
+     3. Scales      type, space, layout, shape, shadows, motion, layers.
+     4. Motifs      colour hooks read by sprite.svg (ornaments, hills).
+     5. Textures    fine grain and sandstone strata, embedded as data URIs.
+
+   Theme: light by default. Dark ("night bush") follows the OS setting, unless
+   <html data-theme="light"> forces light. <html data-theme="dark"> forces dark.
+   ========================================================================== */
+
+:root {
+  /* ---------- 1. Palette ---------- */
+  --bush-gum: #2F4A3A;          /* deep gum green: text on light, deep bands, footer */
+  --bush-gum-900: #1F3328;      /* deep gum hover, footer base, cards in dark */
+  --bush-gum-700: #3A5A47;      /* back hill layer on deep bands */
+  --bush-night: #17261D;        /* night bush page */
+  --bush-night-700: #26402F;    /* raised parts in dark */
+  --bush-night-900: #0F1A14;    /* deep bands in dark */
+  --bush-night-950: #0A120D;    /* footer base and lightbox in dark */
+  --bush-euc: #5E7D6B;          /* eucalyptus: hills, leaves, bullets. Graphics and large text only */
+  --bush-euc-500: #7F9C88;      /* second leaf tone, leaves on dark */
+  --bush-euc-400: #8FA690;      /* input borders in dark */
+  --bush-euc-300: #A9BCA9;      /* back hills, muted text on deep gum */
+  --bush-euc-100: #E3EADF;      /* eucalyptus tint: hover, table head, chips */
+  --bush-wattle: #E8B931;       /* wattle yellow: primary button, accent on deep */
+  --bush-wattle-400: #F2C94C;   /* primary button hover */
+  --bush-wattle-600: #C9971A;   /* wattle flower edge, sun disc edge. Decoration only */
+  --bush-wattle-800: #7A5A0A;   /* warning text */
+  --bush-wattle-200: #F3DC8E;   /* selection, warning text in dark */
+  --bush-wattle-100: #F8EBC4;   /* wattle tint: notes, warning background */
+  --bush-ochre: #B5562C;        /* red earth: current-page leaf, markers. Graphics only */
+  --bush-ochre-700: #8E3F1F;    /* text-safe ochre: eyebrows, accent words, times, focus */
+  --bush-ochre-300: #E9A27A;    /* ochre on dark */
+  --bush-ochre-100: #F2D9C7;    /* ochre tint */
+  --bush-sand: #E9D8BE;         /* sandstone: feature bands, text on deep gum */
+  --bush-sand-500: #CFC3AD;     /* muted text in dark */
+  --bush-sand-400: #D6BE9A;     /* trail track, divider lines */
+  --bush-sand-200: #F3E9D9;     /* soft cards, text in dark */
+  --bush-bark: #6B4F3A;         /* bark: stems, subtle text, bark cards */
+  --bush-bark-300: #C9A57E;     /* pale bark: stems and valves on dark */
+  --bush-bark-500: #8A7360;     /* input borders on light */
+  --bush-bark-900: #4A3526;     /* muted text, gumnut rims */
+  --bush-bark-950: #2A231B;     /* sandstone at night: feature bands in dark */
+  --bush-green: #3F8A4A;        /* success edge */
+  --bush-green-700: #2F6B3A;    /* success text */
+  --bush-green-300: #9FD3A4;    /* success text in dark */
+  --bush-green-100: #E1EDD9;    /* success background */
+  --bush-creek: #4B87A4;        /* info edge */
+  --bush-creek-700: #2E5D74;    /* info text */
+  --bush-creek-300: #9FC9DB;    /* info text in dark */
+  --bush-creek-100: #DCE8ED;    /* info background */
+  --bush-red: #C0463A;          /* error edge (bottlebrush red) */
+  --bush-red-700: #9E2F25;      /* error text */
+  --bush-red-300: #F2A99A;      /* error text in dark */
+  --bush-red-100: #F7DDD8;      /* error background */
+  --bush-white: #FBF7F0;        /* warm white: page */
+  --bush-paper: #FFFDF9;        /* paper: cards, inputs, menus */
+
+  /* ---------- 2. Semantic (light) ---------- */
+  --bush-bg: var(--bush-white);                 /* page, with the grain texture */
+  --bush-surface: var(--bush-paper);            /* cards on the page */
+  --bush-surface-soft: var(--bush-sand-200);    /* soft cards, alternate rows */
+  --bush-surface-raised: var(--bush-paper);     /* menus, inputs, floating cards */
+  --bush-surface-feature: var(--bush-sand);     /* sandstone bands and cards, with texture */
+  --bush-surface-deep: var(--bush-gum);         /* deep bands, footer, deep cards */
+  --bush-surface-deep-2: var(--bush-gum-900);   /* footer base, lightbox */
+  --bush-surface-bark: var(--bush-bark);        /* second deep card colour */
+  --bush-text: var(--bush-gum);
+  --bush-heading: var(--bush-gum);
+  --bush-text-muted: var(--bush-bark-900);      /* card copy, captions */
+  --bush-text-subtle: var(--bush-bark);         /* meta, intros under headings */
+  --bush-text-accent: var(--bush-ochre-700);    /* eyebrows, accent words, times */
+  --bush-link: var(--bush-gum);
+  --bush-link-underline: var(--bush-ochre);
+  --bush-link-hover: var(--bush-ochre-700);
+  --bush-focus: var(--bush-ochre-700);
+  --bush-selection-bg: var(--bush-wattle-200);
+  --bush-selection-text: var(--bush-gum);
+  --bush-border: rgba(107, 79, 58, .16);
+  --bush-border-dashed: rgba(107, 79, 58, .4);
+  --bush-border-strong: var(--bush-bark-500);   /* inputs: 3:1 or more */
+  --bush-marker: var(--bush-ochre);             /* current-page leaf */
+  --bush-glow: rgba(232, 185, 49, .5);          /* rising-sun glow core */
+  --bush-glow-soft: rgba(232, 185, 49, .2);
+  --bush-photo-edge: var(--bush-white);         /* border on small blob photos */
+  --bush-blob-tint-euc: var(--bush-euc-300);    /* tinted blobs behind photos */
+  --bush-blob-tint-wattle: var(--bush-wattle-200);
+  --bush-blob-tint-ochre: var(--bush-ochre-100);
+
+  /* Text and accents placed on --bush-surface-deep or --bush-surface-bark, in both themes */
+  --bush-on-deep: var(--bush-sand);
+  --bush-on-deep-heading: var(--bush-white);
+  --bush-on-deep-accent: var(--bush-wattle);
+  --bush-on-deep-muted: var(--bush-euc-300);
+  --bush-on-deep-border: rgba(233, 216, 190, .25);
+
+  /* Buttons */
+  --bush-btn-primary-bg: var(--bush-wattle);
+  --bush-btn-primary-bg-hover: var(--bush-wattle-400);
+  --bush-btn-primary-text: var(--bush-gum);
+  --bush-btn-secondary-bg: var(--bush-gum);
+  --bush-btn-secondary-bg-hover: var(--bush-gum-900);
+  --bush-btn-secondary-text: var(--bush-white);
+
+  /* Status. Always pair colour with an icon and words. */
+  --bush-success: var(--bush-green-700);
+  --bush-success-bg: var(--bush-green-100);
+  --bush-success-edge: var(--bush-green);
+  --bush-warning: var(--bush-wattle-800);
+  --bush-warning-bg: var(--bush-wattle-100);
+  --bush-warning-edge: var(--bush-wattle);
+  --bush-error: var(--bush-red-700);
+  --bush-error-bg: var(--bush-red-100);
+  --bush-error-edge: var(--bush-red);
+  --bush-info: var(--bush-creek-700);
+  --bush-info-bg: var(--bush-creek-100);
+  --bush-info-edge: var(--bush-creek);
+
+  /* Tints for soft cards, chips and variety (gum text) */
+  --bush-tint-euc: var(--bush-euc-100);
+  --bush-tint-wattle: var(--bush-wattle-100);
+  --bush-tint-ochre: var(--bush-ochre-100);
+  --bush-tint-sand: var(--bush-sand-200);
+
+  /* ---------- 3. Scales ---------- */
+  /* Type */
+  --bush-font-display: "Young Serif", Georgia, "Times New Roman", serif;
+  --bush-font-body: "Karla", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --bush-text-display: clamp(2.7rem, 1.5rem + 4.6vw, 5.4rem);
+  --bush-text-h1: clamp(2.5rem, 1.7rem + 3.4vw, 4.4rem);
+  --bush-text-h2: clamp(1.9rem, 1.45rem + 1.9vw, 3rem);
+  --bush-text-h3: clamp(1.35rem, 1.2rem + .6vw, 1.7rem);
+  --bush-text-h4: 1.15rem;                      /* body face, weight 800 */
+  --bush-text-lead: clamp(1.15rem, 1.05rem + .45vw, 1.4rem);
+  --bush-text-quote: clamp(1.25rem, 1.05rem + .8vw, 1.65rem);
+  --bush-text-name: clamp(2.6rem, 1.7rem + 2.8vw, 4.1rem); /* feature card name */
+  --bush-text-stat: clamp(1.7rem, 1.4rem + 1vw, 2.3rem);
+  --bush-text-body: clamp(1.0625rem, 1rem + .22vw, 1.15rem);
+  --bush-text-sm: .95rem;
+  --bush-text-xs: .85rem;                       /* eyebrows and labels only. Never smaller */
+
+  --bush-leading-display: 1;
+  --bush-leading-h1: 1.04;
+  --bush-leading-heading: 1.12;
+  --bush-leading-snug: 1.3;
+  --bush-leading-lead: 1.55;
+  --bush-leading-body: 1.65;
+  --bush-tracking-heading: -.005em;
+  --bush-tracking-label: .16em;                 /* uppercase eyebrows */
+  --bush-tracking-caption: .14em;               /* uppercase quote captions */
+
+  --bush-weight-regular: 400;
+  --bush-weight-semibold: 600;
+  --bush-weight-bold: 700;
+  --bush-weight-heavy: 800;
+
+  --bush-measure: 66ch;                         /* prose line length */
+  --bush-measure-lead: 38ch;
+
+  /* Space (4px base) */
+  --bush-space-1: 4px;
+  --bush-space-2: 8px;
+  --bush-space-3: 12px;
+  --bush-space-4: 16px;
+  --bush-space-5: 24px;
+  --bush-space-6: 32px;
+  --bush-space-7: 48px;
+  --bush-space-8: 64px;
+  --bush-space-9: 96px;
+  --bush-space-10: 128px;
+  --bush-gap: clamp(20px, 2.6vw, 36px);         /* grid gap */
+
+  /* Layout */
+  --bush-wrap: 1200px;
+  --bush-wrap-narrow: 940px;
+  --bush-gutter: clamp(20px, 4.5vw, 56px);
+  --bush-section: clamp(64px, 8vw, 120px);      /* section block padding */
+  --bush-section-tight: clamp(40px, 5vw, 72px);
+  --bush-hills-h: clamp(56px, 8.5vw, 128px);    /* hills divider height */
+  --bush-tap: 44px;                             /* minimum target size */
+
+  /* Shape: leaf corners, blobs and river stones */
+  --bush-radius-sm: 14px;                       /* menu rows, small panels */
+  --bush-radius-md: 16px;                       /* inputs */
+  --bush-radius-lg: 30px;                       /* tables, media */
+  --bush-radius-pill: 999px;
+  --bush-corner: 36px;                          /* the small corners of a leaf shape */
+  --bush-corner-big: clamp(80px, 10vw, 120px);  /* the one big leaf corner */
+  --bush-corner-sm: 28px;
+  --bush-corner-sm-big: clamp(56px, 7vw, 80px);
+  --bush-leaf: var(--bush-corner) var(--bush-corner-big) var(--bush-corner) var(--bush-corner);     /* big top-right */
+  --bush-leaf-tl: var(--bush-corner-big) var(--bush-corner) var(--bush-corner) var(--bush-corner);
+  --bush-leaf-br: var(--bush-corner) var(--bush-corner) var(--bush-corner-big) var(--bush-corner);
+  --bush-leaf-bl: var(--bush-corner) var(--bush-corner) var(--bush-corner) var(--bush-corner-big);
+  --bush-leaf-sm: var(--bush-corner-sm) var(--bush-corner-sm-big) var(--bush-corner-sm) var(--bush-corner-sm);
+  --bush-leaf-sm-tl: var(--bush-corner-sm-big) var(--bush-corner-sm) var(--bush-corner-sm) var(--bush-corner-sm);
+  --bush-leaf-sm-bl: var(--bush-corner-sm) var(--bush-corner-sm) var(--bush-corner-sm) var(--bush-corner-sm-big);
+  --bush-leaf-twin: var(--bush-corner) var(--bush-corner-big) var(--bush-corner) var(--bush-corner-big);     /* two opposite big corners */
+  --bush-leaf-twin-alt: var(--bush-corner-big) var(--bush-corner) var(--bush-corner-big) var(--bush-corner);
+  --bush-leaf-mark: 0 100% 0 100%;              /* small leaf bullets and markers */
+  --bush-blob-a: 58% 42% 47% 53% / 46% 54% 46% 54%;
+  --bush-blob-b: 42% 58% 63% 37% / 54% 39% 61% 46%;
+  --bush-blob-c: 51% 49% 38% 62% / 62% 47% 53% 38%;
+  --bush-blob-back-a: 46% 54% 60% 40% / 52% 41% 59% 48%;
+  --bush-blob-back-b: 60% 40% 38% 62% / 45% 60% 40% 55%;
+  --bush-blob-back-c: 40% 60% 55% 45% / 55% 40% 60% 45%;
+  --bush-stone-a: 52% 48% 46% 54% / 60% 58% 42% 40%;  /* river stones */
+  --bush-stone-b: 46% 54% 56% 44% / 54% 62% 38% 46%;
+  --bush-stone-c: 58% 42% 50% 50% / 62% 52% 48% 38%;
+  --bush-pebble: 50% 50% 50% 50% / 60% 60% 40% 40%;   /* trail markers */
+  --bush-plate: 86px 76px 82px 92px / 78px 84px 76px 86px; /* logo plate */
+
+  /* Shadows: soft gum and bark, never grey */
+  --bush-shadow-sm: 0 14px 34px -24px rgba(74, 53, 38, .45);
+  --bush-shadow: 0 22px 48px -26px rgba(47, 74, 58, .5);
+  --bush-shadow-lg: 0 30px 60px -28px rgba(31, 51, 40, .6);
+  --bush-shadow-btn: inset 0 -4px 0 rgba(107, 79, 58, .22), 0 10px 24px -14px rgba(107, 79, 58, .8);
+  --bush-shadow-stone: inset 0 -9px 0 rgba(0, 0, 0, .16), 0 14px 20px -14px rgba(74, 53, 38, .8);
+
+  /* Motion */
+  --bush-ease: cubic-bezier(.22, .8, .3, 1);    /* soft settle, no overshoot */
+  --bush-ease-in-out: cubic-bezier(.45, 0, .55, 1);
+  --bush-dur-fast: 200ms;
+  --bush-dur: 300ms;
+  --bush-dur-slow: 500ms;
+  --bush-dur-reveal: 900ms;
+  --bush-dur-sky: 1.4s;                         /* sky tint change on the sun arc */
+  --bush-dur-sway: 9s;                          /* ornament sway */
+  --bush-dur-morph: 20s;                        /* hero blob morph */
+  --bush-dur-rise: 1.1s;                        /* hills rise on load */
+  --bush-dur-sun: 1.6s;                         /* rising-sun glow on load */
+  --bush-dur-breathe: 9s;                       /* rising-sun glow breathing */
+  --bush-stagger: 120ms;                        /* delay between staggered reveals */
+  --bush-lift: -6px;
+
+  /* Layers */
+  --bush-z-header: 50;
+  --bush-z-overlay: 1000;
+  --bush-z-skip: 1100;
+
+  /* ---------- 4. Motif colours (read by sprite.svg and bush.css) ---------- */
+  --bush-o-leaf: var(--bush-euc);
+  --bush-o-leaf-2: var(--bush-euc-500);
+  --bush-o-vein: rgba(251, 247, 240, .45);
+  --bush-o-stem: var(--bush-bark);
+  --bush-o-nut: #8A6A4E;
+  --bush-o-rim: var(--bush-bark-900);
+  --bush-o-valve: var(--bush-bark-300);
+  --bush-o-flower: var(--bush-wattle);
+  --bush-o-flower-edge: var(--bush-wattle-600);
+  --bush-o-blossom: var(--bush-ochre);          /* gum blossom stamens */
+  --bush-o-sun: var(--bush-wattle);
+  --bush-hill-back: var(--bush-euc-300);        /* furthest hill */
+  --bush-hill-mid: var(--bush-euc);
+  --bush-hill-front: var(--bush-gum);           /* must match the section below */
+  --bush-trail: var(--bush-sand-400);           /* trail track */
+  --bush-trail-dash: rgba(107, 79, 58, .55);    /* dashed centre line, sun arc */
+
+  /* ---------- 5. Textures ---------- */
+  --bush-texture-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .31 0 0 0 0 .23 .9 0 0 0 -.38'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23g)'/%3E%3C/svg%3E");
+  --bush-texture-grain-size: 260px 260px;
+  --bush-texture-sand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .022' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .38 0 0 0 0 .22 0 0 0 1.4 -.62'/%3E%3C/filter%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .31 0 0 0 0 .23 .9 0 0 0 -.36'/%3E%3C/filter%3E%3Crect width='640' height='640' filter='url(%23m)' opacity='.22'/%3E%3Crect width='640' height='640' filter='url(%23g)'/%3E%3C/svg%3E");
+  --bush-texture-sand-size: 640px 640px;
+
+  color-scheme: light;
+}
+
+/* ---------- Dark theme: night bush ---------- */
+/* Values are repeated in two blocks because a media query and an attribute
+   selector cannot share one rule. Keep them in sync. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bush-bg: var(--bush-night);
+    --bush-surface: var(--bush-gum-900);
+    --bush-surface-soft: var(--bush-gum-900);
+    --bush-surface-raised: var(--bush-night-700);
+    --bush-surface-feature: var(--bush-bark-950);
+    --bush-surface-deep: var(--bush-night-900);
+    --bush-surface-deep-2: var(--bush-night-950);
+    --bush-surface-bark: var(--bush-bark-950);
+    --bush-text: var(--bush-sand-200);
+    --bush-heading: var(--bush-white);
+    --bush-text-muted: var(--bush-sand-500);
+    --bush-text-subtle: var(--bush-euc-300);
+    --bush-text-accent: var(--bush-wattle);
+    --bush-link: var(--bush-sand-200);
+    --bush-link-underline: var(--bush-wattle);
+    --bush-link-hover: var(--bush-wattle);
+    --bush-focus: var(--bush-wattle);
+    --bush-selection-bg: var(--bush-wattle);
+    --bush-selection-text: var(--bush-night-900);
+    --bush-border: rgba(233, 216, 190, .16);
+    --bush-border-dashed: rgba(233, 216, 190, .32);
+    --bush-border-strong: var(--bush-euc-400);
+    --bush-marker: var(--bush-wattle);
+    --bush-glow: rgba(232, 185, 49, .22);
+    --bush-glow-soft: rgba(232, 185, 49, .08);
+    --bush-photo-edge: var(--bush-gum-900);
+    --bush-blob-tint-euc: var(--bush-gum-700);
+    --bush-blob-tint-wattle: var(--bush-wattle-800);
+    --bush-blob-tint-ochre: var(--bush-bark);
+    --bush-btn-primary-bg: var(--bush-wattle);
+    --bush-btn-primary-bg-hover: var(--bush-wattle-400);
+    --bush-btn-primary-text: var(--bush-night-900);
+    --bush-btn-secondary-bg: var(--bush-sand);
+    --bush-btn-secondary-bg-hover: var(--bush-sand-200);
+    --bush-btn-secondary-text: var(--bush-gum);
+    --bush-success: var(--bush-green-300);
+    --bush-success-bg: rgba(159, 211, 164, .12);
+    --bush-success-edge: var(--bush-green-300);
+    --bush-warning: var(--bush-wattle-200);
+    --bush-warning-bg: rgba(232, 185, 49, .12);
+    --bush-warning-edge: var(--bush-wattle);
+    --bush-error: var(--bush-red-300);
+    --bush-error-bg: rgba(242, 169, 154, .12);
+    --bush-error-edge: var(--bush-red-300);
+    --bush-info: var(--bush-creek-300);
+    --bush-info-bg: rgba(159, 201, 219, .12);
+    --bush-info-edge: var(--bush-creek-300);
+    --bush-tint-euc: rgba(169, 188, 169, .14);
+    --bush-tint-wattle: rgba(232, 185, 49, .14);
+    --bush-tint-ochre: rgba(233, 162, 122, .14);
+    --bush-tint-sand: rgba(233, 216, 190, .1);
+    --bush-shadow-sm: 0 14px 34px -24px rgba(0, 0, 0, .7);
+    --bush-shadow: 0 22px 48px -26px rgba(0, 0, 0, .75);
+    --bush-shadow-lg: 0 30px 60px -28px rgba(0, 0, 0, .8);
+    --bush-shadow-btn: inset 0 -4px 0 rgba(0, 0, 0, .22), 0 10px 24px -14px rgba(0, 0, 0, .8);
+    --bush-o-leaf: var(--bush-euc-500);
+    --bush-o-leaf-2: var(--bush-euc-300);
+    --bush-o-vein: rgba(15, 26, 20, .35);
+    --bush-o-stem: var(--bush-bark-300);
+    --bush-o-nut: #B08A64;
+    --bush-o-rim: var(--bush-night-900);
+    --bush-o-valve: var(--bush-sand);
+    --bush-o-blossom: var(--bush-ochre-300);
+    --bush-hill-back: var(--bush-night-700);
+    --bush-hill-mid: var(--bush-gum-900);
+    --bush-hill-front: var(--bush-night-900);
+    --bush-trail: var(--bush-night-700);
+    --bush-trail-dash: rgba(233, 216, 190, .45);
+    --bush-texture-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .98 0 0 0 0 .95 0 0 0 0 .88 .7 0 0 0 -.36'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23g)'/%3E%3C/svg%3E");
+    --bush-texture-sand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .022' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .91 0 0 0 0 .85 0 0 0 0 .75 0 0 0 1.4 -.62'/%3E%3C/filter%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .98 0 0 0 0 .95 0 0 0 0 .88 .7 0 0 0 -.36'/%3E%3C/filter%3E%3Crect width='640' height='640' filter='url(%23m)' opacity='.1'/%3E%3Crect width='640' height='640' filter='url(%23g)'/%3E%3C/svg%3E");
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bush-bg: var(--bush-night);
+  --bush-surface: var(--bush-gum-900);
+  --bush-surface-soft: var(--bush-gum-900);
+  --bush-surface-raised: var(--bush-night-700);
+  --bush-surface-feature: var(--bush-bark-950);
+  --bush-surface-deep: var(--bush-night-900);
+  --bush-surface-deep-2: var(--bush-night-950);
+  --bush-surface-bark: var(--bush-bark-950);
+  --bush-text: var(--bush-sand-200);
+  --bush-heading: var(--bush-white);
+  --bush-text-muted: var(--bush-sand-500);
+  --bush-text-subtle: var(--bush-euc-300);
+  --bush-text-accent: var(--bush-wattle);
+  --bush-link: var(--bush-sand-200);
+  --bush-link-underline: var(--bush-wattle);
+  --bush-link-hover: var(--bush-wattle);
+  --bush-focus: var(--bush-wattle);
+  --bush-selection-bg: var(--bush-wattle);
+  --bush-selection-text: var(--bush-night-900);
+  --bush-border: rgba(233, 216, 190, .16);
+  --bush-border-dashed: rgba(233, 216, 190, .32);
+  --bush-border-strong: var(--bush-euc-400);
+  --bush-marker: var(--bush-wattle);
+  --bush-glow: rgba(232, 185, 49, .22);
+  --bush-glow-soft: rgba(232, 185, 49, .08);
+  --bush-photo-edge: var(--bush-gum-900);
+  --bush-blob-tint-euc: var(--bush-gum-700);
+  --bush-blob-tint-wattle: var(--bush-wattle-800);
+  --bush-blob-tint-ochre: var(--bush-bark);
+  --bush-btn-primary-bg: var(--bush-wattle);
+  --bush-btn-primary-bg-hover: var(--bush-wattle-400);
+  --bush-btn-primary-text: var(--bush-night-900);
+  --bush-btn-secondary-bg: var(--bush-sand);
+  --bush-btn-secondary-bg-hover: var(--bush-sand-200);
+  --bush-btn-secondary-text: var(--bush-gum);
+  --bush-success: var(--bush-green-300);
+  --bush-success-bg: rgba(159, 211, 164, .12);
+  --bush-success-edge: var(--bush-green-300);
+  --bush-warning: var(--bush-wattle-200);
+  --bush-warning-bg: rgba(232, 185, 49, .12);
+  --bush-warning-edge: var(--bush-wattle);
+  --bush-error: var(--bush-red-300);
+  --bush-error-bg: rgba(242, 169, 154, .12);
+  --bush-error-edge: var(--bush-red-300);
+  --bush-info: var(--bush-creek-300);
+  --bush-info-bg: rgba(159, 201, 219, .12);
+  --bush-info-edge: var(--bush-creek-300);
+  --bush-tint-euc: rgba(169, 188, 169, .14);
+  --bush-tint-wattle: rgba(232, 185, 49, .14);
+  --bush-tint-ochre: rgba(233, 162, 122, .14);
+  --bush-tint-sand: rgba(233, 216, 190, .1);
+  --bush-shadow-sm: 0 14px 34px -24px rgba(0, 0, 0, .7);
+  --bush-shadow: 0 22px 48px -26px rgba(0, 0, 0, .75);
+  --bush-shadow-lg: 0 30px 60px -28px rgba(0, 0, 0, .8);
+  --bush-shadow-btn: inset 0 -4px 0 rgba(0, 0, 0, .22), 0 10px 24px -14px rgba(0, 0, 0, .8);
+  --bush-o-leaf: var(--bush-euc-500);
+  --bush-o-leaf-2: var(--bush-euc-300);
+  --bush-o-vein: rgba(15, 26, 20, .35);
+  --bush-o-stem: var(--bush-bark-300);
+  --bush-o-nut: #B08A64;
+  --bush-o-rim: var(--bush-night-900);
+  --bush-o-valve: var(--bush-sand);
+  --bush-o-blossom: var(--bush-ochre-300);
+  --bush-hill-back: var(--bush-night-700);
+  --bush-hill-mid: var(--bush-gum-900);
+  --bush-hill-front: var(--bush-night-900);
+  --bush-trail: var(--bush-night-700);
+  --bush-trail-dash: rgba(233, 216, 190, .45);
+  --bush-texture-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .98 0 0 0 0 .95 0 0 0 0 .88 .7 0 0 0 -.36'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23g)'/%3E%3C/svg%3E");
+  --bush-texture-sand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .022' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .91 0 0 0 0 .85 0 0 0 0 .75 0 0 0 1.4 -.62'/%3E%3C/filter%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .98 0 0 0 0 .95 0 0 0 0 .88 .7 0 0 0 -.36'/%3E%3C/filter%3E%3Crect width='640' height='640' filter='url(%23m)' opacity='.1'/%3E%3Crect width='640' height='640' filter='url(%23g)'/%3E%3C/svg%3E");
+  color-scheme: dark;
+}
