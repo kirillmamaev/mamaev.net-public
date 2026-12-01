@@ -364,6 +364,40 @@ export class BioCard extends LitElement {
       }
     }
 
+    /*
+     * Motion, all off for reduced motion:
+     * - The corner leaf sways gently all the time (transform, on top of its 32deg tilt).
+     *   Each card starts its sway at a random point (--bio-card-leaf-delay, a negative delay set
+     *   when the card connects), so the leaves on a page never move in step.
+     * - The tinted blob behind the photo spins slowly all the time (rotate, on top of its tilt).
+     */
+    @media (prefers-reduced-motion: no-preference) {
+      .leaf {
+        animation: leaf-sway var(--bush-dur-sway) ease-in-out var(--bio-card-leaf-delay, 0s) infinite;
+      }
+
+      .avatar-frame::before {
+        animation: blob-spin 48s linear infinite;
+      }
+    }
+
+    @keyframes leaf-sway {
+      0%,
+      100% {
+        transform: rotate(-3deg);
+      }
+
+      50% {
+        transform: rotate(3deg);
+      }
+    }
+
+    @keyframes blob-spin {
+      to {
+        rotate: 360deg;
+      }
+    }
+
     @media print {
       .leaf,
       .avatar-frame::before {
@@ -393,6 +427,10 @@ export class BioCard extends LitElement {
   connectedCallback() {
     super.connectedCallback();
     this.#updateFilledSlots();
+    // Start the leaf sway at a random point in its loop, so cards don't sway in step
+    if (!this.style.getPropertyValue('--bio-card-leaf-delay')) {
+      this.style.setProperty('--bio-card-leaf-delay', `calc(var(--bush-dur-sway) * -${Math.random().toFixed(3)})`);
+    }
   }
 
   willUpdate(changed) {
