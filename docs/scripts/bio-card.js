@@ -329,7 +329,7 @@ export class BioCard extends LitElement {
      * no reserved heights: in narrow cards, aligning sections across cards isn't worth
      * hiding text or adding empty space.
      */
-    @container (max-width: 399px) {
+    @container (max-width: 449px) {
       /* The photo sits above the text, so the text gets the full card width.
          Set on header, not :host: a container query can't style the container itself. */
       header {
@@ -521,7 +521,7 @@ export class BioCardEntry extends LitElement {
     }
 
     /* Narrow cards: every line wraps. The query finds the <bio-card> container around this entry. */
-    @container (max-width: 399px) {
+    @container (max-width: 449px) {
       p {
         white-space: normal;
       }
