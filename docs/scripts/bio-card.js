@@ -216,6 +216,12 @@ export class BioCard extends LitElement {
       color: var(--bio-card-accent);
     }
 
+    /* The envelope is short, and the email address is all lowercase, so it sat high.
+       Centre it on the lowercase letters instead. */
+    .icon.mail {
+      vertical-align: middle;
+    }
+
     .contact {
       display: flex;
       flex-wrap: wrap;
@@ -469,7 +475,7 @@ export class BioCard extends LitElement {
 
   #renderContact() {
     const links = [];
-    if (this.email) links.push(html`<a href="mailto:${this.email}">${icon('bush-i-mail')}<span>${this.email}</span></a>`);
+    if (this.email) links.push(html`<a href="mailto:${this.email}">${icon('bush-i-mail', 'icon mail')}<span>${this.email}</span></a>`);
     if (this.linkedin) {
       links.push(
         html`<a href=${this.#linkedinUrl} aria-label="${this.name} on LinkedIn">${icon('bush-i-user')}<span>LinkedIn</span></a>`,
