@@ -16,13 +16,23 @@
  * <bio-card-entry> is one line item in a section.
  * Attributes: heading (main line), detail (muted second line). Either can be left out.
  *
+ * Design: an Australian Bush paper card, built from its tokens, so it
+ * follows the light and dark themes. The page loads tokens.css and the Karla and
+ * Young Serif fonts. Ornaments and icons come from the design's sprite.svg.
  * Theme: CSS custom properties on <bio-card> (--bio-card-*), see the :host rule.
- * The page loads the Karla and Young Serif fonts.
+ * A list of cards alternates the big leaf corner and the photo blob, like .bush-alt:
+ * set --bio-card-radius and the --bio-card-blob-* properties per card.
  *
  * License: MIT
  */
 
 import { LitElement, html, css, nothing } from './vendor/lit-core-3.3.1.min.js';
+
+// Relative to this module, not the page, so the card works at any URL
+const SPRITE = new URL('../styles/australian-bush/sprite.svg', import.meta.url).href;
+
+const icon = (id, className = 'icon') =>
+  html`<svg class=${className} aria-hidden="true" focusable="false"><use href="${SPRITE}#${id}"></use></svg>`;
 
 const SECTIONS = [
   { slot: 'about', label: 'About' },
@@ -45,26 +55,26 @@ export class BioCard extends LitElement {
 
   static styles = css`
     /*
-     * Australian Bush theme (see DESIGN.md): sandstone card, leaf-shaped corners,
-     * Young Serif name, Karla text, ochre eyebrows, blob-masked avatar.
-     * Colours meet WCAG AA on the card background (contrast in brackets).
+     * Paper card: paper surface, soft bark shadow, one big leaf corner.
+     * Text pairs come from the design's contrast table (light, dark):
+     * gum and sand-200 for text, bark-900 and sand-500 for copy, bark and euc-300 for meta,
+     * ochre-700 and wattle for accents. All pass WCAG AA on paper and gum-900.
      */
     :host {
-      --bio-card-background: #f3e9d9; /* sandstone tint */
-      --bio-card-border: rgba(107, 79, 58, 0.16);
-      --bio-card-text: #2f4a3a; /* deep gum (8.1:1) */
-      --bio-card-text-muted: #6b4f3a; /* bark (6.2:1) */
-      --bio-card-accent: #8e3f1f; /* ochre deep: eyebrows and links (6.1:1) */
-      --bio-card-focus: #b5562c; /* ochre: focus rings */
-      --bio-card-ornament: #5e7d6b; /* eucalyptus: decoration only */
-      --bio-card-avatar-size: 88px;
-      --bio-card-avatar-background: #e9d8be; /* sandstone */
-      --bio-card-avatar-blob: #e3eadf; /* eucalyptus tint */
-      --bio-card-avatar-border: #fbf7f0; /* warm white */
-      --bio-card-radius: 36px 120px 36px 36px; /* leaf corner: big top-right */
-      --bio-card-shadow: 0 1px 2px rgba(74, 53, 38, 0.06), 0 12px 28px -10px rgba(74, 53, 38, 0.22);
-      --bio-card-font: 'Karla', system-ui, sans-serif;
-      --bio-card-heading-font: 'Young Serif', Georgia, serif;
+      --bio-card-background: var(--bush-surface);
+      --bio-card-shadow: var(--bush-shadow-sm);
+      --bio-card-radius: var(--bush-leaf);
+      --bio-card-padding: clamp(24px, 2.8vw, 36px);
+      --bio-card-text: var(--bush-text);
+      --bio-card-heading: var(--bush-heading);
+      --bio-card-text-muted: var(--bush-text-muted);
+      --bio-card-text-subtle: var(--bush-text-subtle);
+      --bio-card-accent: var(--bush-text-accent);
+      --bio-card-avatar-size: 96px;
+      --bio-card-blob: var(--bush-blob-a);
+      --bio-card-blob-back: var(--bush-blob-back-a);
+      --bio-card-blob-tint: var(--bush-blob-tint-euc);
+      --bio-card-blob-turn: -7deg;
 
       /* Flex column so the card fills the host when the page stretches it to the tallest card */
       display: flex;
@@ -74,45 +84,36 @@ export class BioCard extends LitElement {
       width: 100%;
       max-width: 464px;
       color: var(--bio-card-text);
-      font-family: var(--bio-card-font);
+      font-family: var(--bush-font-body);
     }
 
     article {
       position: relative;
       isolation: isolate;
       flex: 1;
-      padding: 22px 18px 24px;
+      padding: var(--bio-card-padding);
       background: var(--bio-card-background);
-      border: 1px solid var(--bio-card-border);
       border-radius: var(--bio-card-radius);
       box-shadow: var(--bio-card-shadow);
     }
 
-    /* Gum-leaf sprig in the bottom corner, behind the text */
-    .ornament {
+    /* A small gum leaf in the bottom right corner (.bush-card__leaf) */
+    .leaf {
       position: absolute;
-      right: 12px;
-      bottom: 10px;
-      z-index: -1;
-      width: 48px;
-      height: 48px;
-      color: var(--bio-card-ornament);
-      /* Faint enough that text on top keeps about 90% of its contrast (7.2:1 and 5.6:1) */
-      opacity: 0.1;
+      right: 22px;
+      bottom: 6px;
+      width: 22px;
+      height: 66px;
+      color: var(--bush-o-leaf);
+      rotate: 32deg;
+      transform-origin: 50% 100%;
       pointer-events: none;
     }
 
-    /* Same space on both sides of the avatar: card border to avatar, and avatar to text */
     header {
-      --bio-card-header-inset: 20px;
-
       display: flex;
-      gap: var(--bio-card-header-inset);
+      gap: var(--bush-space-4);
       align-items: center;
-      margin-left: -18px;
-      padding-left: var(--bio-card-header-inset);
-      /* Keeps long lines clear of the big top-right corner */
-      padding-right: 28px;
     }
 
     /* min-width: 0 lets the text column shrink, so long lines show an ellipsis */
@@ -121,9 +122,10 @@ export class BioCard extends LitElement {
       min-width: 0;
     }
 
-    /* Blob-masked avatar with an offset tinted blob behind it */
+    /* Edged blob photo with a tinted blob behind it (.bush-blob--edged). Blobs never have shadows. */
     .avatar-frame {
       position: relative;
+      isolation: isolate;
       flex: none;
       width: var(--bio-card-avatar-size);
       height: var(--bio-card-avatar-size);
@@ -132,147 +134,41 @@ export class BioCard extends LitElement {
     .avatar-frame::before {
       content: '';
       position: absolute;
-      inset: 0;
-      transform: translate(6px, 5px);
-      border-radius: 45% 55% 42% 58% / 55% 45% 58% 42%;
-      background: var(--bio-card-avatar-blob);
+      inset: -4% -3% -3% -5%;
+      z-index: -1;
+      border-radius: var(--bio-card-blob-back);
+      background: var(--bio-card-blob-tint);
+      transform: rotate(var(--bio-card-blob-turn));
     }
 
     .avatar {
-      position: relative;
       box-sizing: border-box;
       width: 100%;
       height: 100%;
-      border: 3px solid var(--bio-card-avatar-border);
-      border-radius: 58% 42% 55% 45% / 45% 55% 45% 55%;
-      background: var(--bio-card-avatar-background);
+      border: 6px solid var(--bush-photo-edge);
+      border-radius: var(--bio-card-blob);
+      background: var(--bush-surface-feature);
       object-fit: cover;
-      animation: blob-morph 14s ease-in-out infinite alternate;
-    }
-
-    @keyframes blob-morph {
-      to {
-        border-radius: 46% 54% 44% 56% / 56% 44% 56% 44%;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .avatar {
-        animation: none;
-      }
-    }
-
-    /*
-     * Motion (see DESIGN.md), all off for reduced motion:
-     * - Reveal: the card rises in, then its header and sections follow one by one.
-     *   The page staggers cards with --bio-card-reveal-delay.
-     * - Hover or keyboard focus: the card lifts, the avatar blob drifts, the sprig grows.
-     * - The gum-leaf sprig sways gently all the time.
-     * "backwards" fill, not "both": the start frame applies during the delay,
-     * and nothing is held after the end, so hover transforms still work.
-     */
-    @media (prefers-reduced-motion: no-preference) {
-      :host {
-        --bio-card-ease: cubic-bezier(0.22, 1, 0.36, 1);
-
-        animation: card-rise 0.8s var(--bio-card-ease) var(--bio-card-reveal-delay, 0s) backwards;
-      }
-
-      header,
-      section {
-        animation: content-rise 0.6s var(--bio-card-ease) backwards;
-      }
-
-      header {
-        animation-delay: calc(var(--bio-card-reveal-delay, 0s) + 200ms);
-      }
-
-      section:nth-of-type(1) {
-        animation-delay: calc(var(--bio-card-reveal-delay, 0s) + 300ms);
-      }
-
-      section:nth-of-type(2) {
-        animation-delay: calc(var(--bio-card-reveal-delay, 0s) + 380ms);
-      }
-
-      section:nth-of-type(3) {
-        animation-delay: calc(var(--bio-card-reveal-delay, 0s) + 460ms);
-      }
-
-      article {
-        transition:
-          transform 0.4s var(--bio-card-ease),
-          box-shadow 0.4s var(--bio-card-ease);
-      }
-
-      :host(:hover) article,
-      article:focus-within {
-        transform: translateY(-4px);
-        box-shadow:
-          0 2px 4px rgba(74, 53, 38, 0.06),
-          0 22px 40px -14px rgba(74, 53, 38, 0.3);
-      }
-
-      .avatar-frame::before {
-        transition: transform 0.6s var(--bio-card-ease);
-      }
-
-      :host(:hover) .avatar-frame::before,
-      article:focus-within .avatar-frame::before {
-        transform: translate(9px, 8px) rotate(8deg);
-      }
-
-      /* rotate and scale are separate properties, so the sway and hover don't clash */
-      .ornament {
-        transform-origin: 14% 92%; /* the base of the stem */
-        animation: leaf-sway 6s ease-in-out infinite alternate;
-        transition: scale 0.6s var(--bio-card-ease);
-      }
-
-      :host(:hover) .ornament,
-      article:focus-within .ornament {
-        scale: 1.15;
-      }
-    }
-
-    @keyframes card-rise {
-      from {
-        opacity: 0;
-        transform: translateY(24px) scale(0.98);
-      }
-    }
-
-    @keyframes content-rise {
-      from {
-        opacity: 0;
-        transform: translateY(8px);
-      }
-    }
-
-    @keyframes leaf-sway {
-      from {
-        rotate: -4deg;
-      }
-      to {
-        rotate: 5deg;
-      }
     }
 
     .initials {
       display: grid;
       place-items: center;
-      font-family: var(--bio-card-heading-font);
-      font-size: calc(var(--bio-card-avatar-size) * 0.32);
-      color: var(--bio-card-text-muted);
+      font-family: var(--bush-font-display);
+      font-size: calc(var(--bio-card-avatar-size) * 0.3);
+      color: var(--bio-card-text-subtle);
     }
 
     h2 {
-      margin: 0 0 2px;
-      font-family: var(--bio-card-heading-font);
-      font-size: 21px;
-      font-weight: 400;
-      line-height: 1.4;
-      letter-spacing: -0.01em;
+      margin: 0 0 var(--bush-space-1);
+      color: var(--bio-card-heading);
+      font-family: var(--bush-font-display);
+      font-size: var(--bush-text-h3);
+      font-weight: var(--bush-weight-regular);
+      /* Snug, not the heading leading: Young Serif's glyphs are taller than 1.12,
+         and the overflow: hidden that the ellipsis needs would clip them */
+      line-height: var(--bush-leading-snug);
+      letter-spacing: var(--bush-tracking-heading);
     }
 
     /* Lines that must stay on one line and end with "..." when too long */
@@ -292,69 +188,106 @@ export class BioCard extends LitElement {
       -webkit-line-clamp: var(--bio-card-headline-lines);
       overflow: hidden;
       min-height: calc(var(--bio-card-headline-lines) * 1lh);
-      margin: 0 0 2px;
-      font-size: 14.5px;
-      font-weight: 500;
-      line-height: 1.45;
+      margin: 0 0 var(--bush-space-1);
+      font-size: var(--bush-text-sm);
+      font-weight: var(--bush-weight-semibold);
+      line-height: var(--bush-leading-snug);
+    }
+
+    .location,
+    .contact {
+      margin: 0;
+      font-size: var(--bush-text-sm);
+      line-height: 1.5;
     }
 
     .location {
-      margin: 0;
-      font-size: 13px;
-      line-height: 1.5;
-      color: var(--bio-card-text-muted);
+      color: var(--bio-card-text-subtle);
+    }
+
+    /* Icons take the accent colour in contact lists */
+    .icon {
+      width: 1.15em;
+      height: 1.15em;
+      margin-right: 0.35em;
+      vertical-align: -0.2em;
+      fill: none;
+      color: var(--bio-card-accent);
     }
 
     .contact {
       display: flex;
       flex-wrap: wrap;
-      gap: 0 6px;
-      margin: 2px 0 0;
-      font-size: 13px;
-      font-weight: 600;
-      line-height: 1.5;
-      color: var(--bio-card-text-muted);
+      gap: 0 var(--bush-space-4);
+      margin-top: var(--bush-space-1);
     }
 
     .contact a {
-      color: var(--bio-card-accent);
+      color: var(--bush-link);
+      font-weight: var(--bush-weight-bold);
       text-decoration: none;
+      white-space: nowrap;
     }
 
     .contact a:hover {
+      color: var(--bush-link-hover);
+    }
+
+    .contact a:hover span {
       text-decoration: underline;
-      text-underline-offset: 2px;
+      text-decoration-color: var(--bush-link-underline);
+      text-decoration-thickness: 2px;
+      text-underline-offset: 4px;
     }
 
     .contact a:focus-visible {
-      outline: 2px solid var(--bio-card-focus);
-      outline-offset: 2px;
+      outline: 3px solid var(--bush-focus);
+      outline-offset: 3px;
       border-radius: 2px;
     }
 
     section {
-      margin-top: 20px;
+      margin-top: var(--bush-space-5);
     }
 
     section[hidden] {
       display: none;
     }
 
-    /* Section titles are uppercase eyebrows in ochre */
+    /* The corner leaf reaches 42px in from the card's right edge, across the bottom 68px.
+       The last visible section keeps its text out of that corner (48px, with a small gap). */
+    section:not([hidden]):not(:has(~ section:not([hidden]))) .section-body {
+      padding-right: max(0px, 48px - var(--bio-card-padding));
+    }
+
+    /* Section titles are eyebrows with a leaf mark (.bush-eyebrow) */
     h3 {
-      margin: 0 0 9px;
-      font-size: 11px;
-      font-weight: 800;
-      line-height: 1.4;
-      letter-spacing: 0.16em;
+      display: flex;
+      align-items: center;
+      gap: 0.55em;
+      margin: 0 0 var(--bush-space-3);
+      font-size: var(--bush-text-xs);
+      font-weight: var(--bush-weight-heavy);
+      line-height: var(--bush-leading-snug);
+      letter-spacing: var(--bush-tracking-label);
       text-transform: uppercase;
       color: var(--bio-card-accent);
+    }
+
+    h3::before {
+      content: '';
+      width: 1.1em;
+      height: 0.62em;
+      background: currentColor;
+      border-radius: var(--bush-leaf-mark);
+      transform: rotate(-18deg);
+      opacity: 0.85;
     }
 
     .section-body {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: var(--bush-space-3);
     }
 
     /*
@@ -363,77 +296,83 @@ export class BioCard extends LitElement {
      * so paragraphs are spaced with a margin, and min-height includes one gap.
      */
     .section-body.about {
-      --bio-card-about-lines: 10;
+      --bio-card-about-lines: 12;
 
       display: -webkit-box;
       -webkit-box-orient: vertical;
       -webkit-line-clamp: var(--bio-card-about-lines);
       overflow: hidden;
-      min-height: calc(var(--bio-card-about-lines) * 1lh + 10px);
-      font-size: 13px;
-      line-height: 1.55;
+      min-height: calc(var(--bio-card-about-lines) * 1lh + var(--bush-space-3));
+      font-size: var(--bush-text-sm);
+      line-height: var(--bush-leading-lead);
     }
 
+    /*
+     * The margins are !important because page styles beat ::slotted() rules, whatever
+     * their specificity, and bush.css's base p margin would change the spacing the
+     * About line clamp relies on. For !important, the component wins.
+     */
     ::slotted(p) {
-      margin: 0;
-      font-size: 13px;
-      line-height: 1.55;
+      margin: 0 !important;
+      font-size: var(--bush-text-sm);
+      line-height: var(--bush-leading-lead);
       color: var(--bio-card-text-muted);
     }
 
     ::slotted(p:not(:first-of-type)) {
-      margin-top: 10px;
+      margin-top: var(--bush-space-3) !important;
     }
 
     /*
-     * Narrow cards (mobile screens): more room instead of cutting text.
-     * Headline 3 lines, About 15 lines, location wraps onto 2 lines.
+     * Narrow cards (phones, and two cards on a small tablet): more room instead of cutting text.
+     * The photo moves above the text, and every line wraps and shows in full. No clamps and
+     * no reserved heights: in narrow cards, aligning sections across cards isn't worth
+     * hiding text or adding empty space.
      */
-    @container (max-width: 359px) {
-      /* A smaller leaf corner, avatar and name, so the text keeps enough room */
-      article {
-        border-radius: 28px 80px 28px 28px;
+    @container (max-width: 399px) {
+      /* The photo sits above the text, so the text gets the full card width.
+         Set on header, not :host: a container query can't style the container itself. */
+      header {
+        --bio-card-avatar-size: 80px;
+
+        flex-direction: column;
+        align-items: flex-start;
       }
 
-      /* Set on header, not :host: a container query can't style the container itself */
-      header {
-        --bio-card-avatar-size: 72px;
+      header > div {
+        width: 100%;
+      }
+
+      h2,
+      .location {
+        white-space: normal;
       }
 
       h2 {
-        font-size: 18px;
+        text-wrap: balance;
       }
 
-      .headline {
-        --bio-card-headline-lines: 3;
-      }
-
-      /* Cut after 15 lines, but no reserved height: only one card is visible at a time
-         on mobile, so aligning sections across cards isn't worth the empty space */
+      .headline,
       .section-body.about {
-        --bio-card-about-lines: 15;
-
+        display: block;
         min-height: 0;
       }
 
-      .location {
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
-        min-height: 2lh;
-        white-space: normal;
+      /* Wrapped lines reach the corner, so the leaf would sit behind text */
+      .leaf {
+        display: none;
       }
     }
 
-    /* Very narrow cards (360px screens and below): long headlines need a 4th line */
-    @container (max-width: 299px) {
-      .headline {
-        --bio-card-headline-lines: 4;
+    @media print {
+      .leaf,
+      .avatar-frame::before {
+        display: none;
       }
 
-      .location {
-        -webkit-line-clamp: 3;
-        min-height: 3lh;
+      article {
+        box-shadow: none;
+        border: 1px solid;
       }
     }
   `;
@@ -484,14 +423,14 @@ export class BioCard extends LitElement {
 
   #renderContact() {
     const links = [];
-    if (this.email) links.push(html`<a href="mailto:${this.email}">${this.email}</a>`);
+    if (this.email) links.push(html`<a href="mailto:${this.email}">${icon('bush-i-mail')}<span>${this.email}</span></a>`);
     if (this.linkedin) {
-      links.push(html`<a href=${this.#linkedinUrl} aria-label="${this.name} on LinkedIn">LinkedIn</a>`);
+      links.push(
+        html`<a href=${this.#linkedinUrl} aria-label="${this.name} on LinkedIn">${icon('bush-i-user')}<span>LinkedIn</span></a>`,
+      );
     }
     if (!links.length) return nothing;
-    return html`<p class="contact">
-      ${links.map((link, i) => html`${i ? html`<span aria-hidden="true">·</span>` : nothing}${link}`)}
-    </p>`;
+    return html`<p class="contact">${links}</p>`;
   }
 
   #renderAvatar() {
@@ -514,20 +453,13 @@ export class BioCard extends LitElement {
   render() {
     return html`
       <article part="card" aria-labelledby="name">
-        <svg class="ornament" viewBox="0 0 72 72" aria-hidden="true" focusable="false">
-          <path d="M10 66C24 52 38 34 64 8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
-          <path d="M34 40C22 30 22 16 30 8C38 18 40 30 34 40Z" fill="currentColor" />
-          <path d="M46 26C46 14 54 6 66 4C64 16 58 24 46 26Z" fill="currentColor" />
-          <path d="M24 52C12 50 6 42 4 32C16 32 24 40 24 52Z" fill="currentColor" />
-          <circle cx="50" cy="40" r="5" fill="currentColor" />
-          <circle cx="60" cy="34" r="4" fill="currentColor" />
-        </svg>
+        ${icon('bush-leaf', 'leaf')}
         <header>
           ${this.#renderAvatar()}
           <div>
             <h2 id="name">${this.name}</h2>
             ${this.headline ? html`<p class="headline">${this.headline}</p>` : nothing}
-            ${this.location ? html`<p class="location">${this.location}</p>` : nothing}
+            ${this.location ? html`<p class="location">${icon('bush-i-pin')}${this.location}</p>` : nothing}
             ${this.#renderContact()}
           </div>
         </header>
@@ -553,9 +485,25 @@ export class BioCardEntry extends LitElement {
   };
 
   static styles = css`
+    /* A leaf-list item: entries with a heading get a eucalyptus leaf mark (.bush-leaf-list) */
     :host {
+      position: relative;
       display: block;
-      padding-left: 1px;
+      padding-left: 1.6rem;
+      font-size: var(--bush-text-sm);
+      line-height: var(--bush-leading-snug);
+    }
+
+    :host([heading]:not([heading='']))::before {
+      content: '';
+      position: absolute;
+      left: 0.1rem;
+      top: 0.3em;
+      width: 0.95rem;
+      height: 0.62rem;
+      background: var(--bush-o-leaf);
+      border-radius: var(--bush-leaf-mark);
+      transform: rotate(-24deg);
     }
 
     /* Each line stays on one line and ends with "..." when too long */
@@ -566,29 +514,30 @@ export class BioCardEntry extends LitElement {
       text-overflow: ellipsis;
     }
 
-    /* Narrow cards (mobile screens): skills lines wrap instead of being cut.
-       The query finds the <bio-card> container around this entry. */
-    @container (max-width: 359px) {
-      :host([slot='skills']) p {
+    /* Skills lines wrap instead of being cut. Skills is the last section,
+       so wrapping doesn't move any section out of line with the other cards. */
+    :host([slot='skills']) p {
+      white-space: normal;
+    }
+
+    /* Narrow cards: every line wraps. The query finds the <bio-card> container around this entry. */
+    @container (max-width: 399px) {
+      p {
         white-space: normal;
       }
     }
 
     .heading {
-      font-size: 14px;
-      font-weight: 500;
-      line-height: 1.5;
-      color: var(--bio-card-text, #2f4a3a);
+      font-weight: var(--bush-weight-bold);
+      color: var(--bio-card-text, var(--bush-text));
     }
 
     .detail {
-      font-size: 12.5px;
-      line-height: 1.5;
-      color: var(--bio-card-text-muted, #6b4f3a);
+      color: var(--bio-card-text-subtle, var(--bush-text-subtle));
     }
 
     .heading + .detail {
-      margin-top: 1px;
+      margin-top: 2px;
     }
   `;
 

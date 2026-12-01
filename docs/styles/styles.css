@@ -1,78 +1,46 @@
-body {
-  margin: 0;
-  background-color: #ffffff;
-}
-
 /*
- * Home page: the title on top, the cards fill the rest of the screen.
- * Australian Bush theme (see DESIGN.md): warm white with fine grain, a soft
- * wattle "rising sun" glow at the top, and layered gum hills along the bottom.
+ * Home page, built from the Australian Bush design.
+ * bush.css styles the page itself: the grainy page colour, text and fonts.
+ * The header bar sits on top. Below it, a horizon hero (.bush-hero) fills the rest of
+ * the screen: the cards, a rising-sun glow behind them and layered hills along the bottom.
  */
 .home {
-  --hills-height: clamp(72px, 11vw, 150px);
-
   display: flex;
   flex-direction: column;
-  box-sizing: border-box;
   min-height: 100vh;
   min-height: 100dvh;
-  /* Keeps the cards above the front hills */
-  padding-bottom: calc(var(--hills-height) * 0.55);
-  color: #2f4a3a;
-  font-family: 'Karla', system-ui, sans-serif;
-  position: relative;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .29 0 0 0 0 .21 0 0 0 0 .15 .09 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), #fbf7f0;
 }
 
-/* Sun glow and hills sit on pseudo-elements, so each can animate on its own.
-   z-index -1 keeps them behind the page content but above the body background. */
-.home::before,
-.home::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-}
-
-/* Wattle "rising sun" glow at the top */
-.home::before {
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 60vh;
-  background: radial-gradient(ellipse 70% 75% at 50% 0%, rgba(232, 185, 49, 0.18), transparent 70%);
-  transform-origin: 50% 0;
-}
-
-/* Layered gum hills along the bottom */
-.home::after {
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: var(--hills-height);
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 160' preserveAspectRatio='none'%3E%3Cpath fill='%23e3eadf' d='M0 92C240 42 480 44 720 82s480 -26 720 -14V160H0Z'/%3E%3Cpath fill='%235e7d6b' fill-opacity='.55' d='M0 122C300 84 520 112 760 102s460 26 680 2V160H0Z'/%3E%3Cpath fill='%232f4a3a' d='M0 146C260 126 560 150 820 138s460 10 620 4V160H0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  transform-origin: 50% 100%;
-}
-
-/*
- * Reserve the header's height until <site-header> loads, so the cards don't jump down.
- * Matches the component's default font size x line height + vertical padding.
- */
+/* Reserve the header bar's height until <site-header> loads, so the cards don't jump down.
+   The bar is 92px tall (80px on phones), plus a 1px border. */
 site-header:not(:defined) {
   display: block;
-  height: calc(clamp(2rem, 6vw, 3rem) * 1.2 + 24px);
+  height: 93px;
+}
+
+@media (max-width: 639px) {
+  site-header:not(:defined) {
+    height: 81px;
+  }
+}
+
+/* The hero fills the screen below the header, and the cards fill the hero.
+   The cards set the space above and below themselves, so the hero only leaves room for the hills. */
+.home > .bush-hero {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-block: 0 var(--bush-hills-h);
 }
 
 /*
  * Cards layout
  * Wide screens: cards sit in a row with equal space between them and to the screen edges.
- * Narrow screens: a horizontal carousel that snaps to one card at a time.
+ * Narrow screens: a horizontal carousel. Cards are about 85% wide, so the next one peeks in.
  * Grid, not flex: an auto-sized grid row is as tall as its tallest card, and cards
  * stretch to it, so all cards are the same height.
  */
 .cards {
-  --cards-spacing: 24px;
-
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 464px);
@@ -81,9 +49,10 @@ site-header:not(:defined) {
   /* space-evenly adds the same free space at the edges and between cards,
      so the side padding must equal the gap to keep all spaces equal */
   flex: 1;
-  gap: var(--cards-spacing);
+  gap: var(--bush-gap);
   box-sizing: border-box;
-  padding: 32px var(--cards-spacing);
+  /* At least 24px below: room for the card shadows, which the carousel's scroller would clip */
+  padding: clamp(32px, 4vw, 56px) var(--bush-gap) clamp(24px, 3vw, 40px);
 }
 
 .cards > bio-card {
@@ -94,80 +63,56 @@ site-header:not(:defined) {
 @media (max-width: 767px) {
   .cards {
     /* safe center: centres a single card, but starts at the left edge when cards overflow */
-    grid-auto-columns: min(calc(100% - 32px), 464px);
+    grid-auto-columns: min(85%, 464px);
     justify-content: safe center;
-    gap: 12px;
-    padding: 24px 20px;
+    gap: var(--bush-space-4);
+    padding-inline: var(--bush-gutter);
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
-    scroll-padding-inline: 20px;
+    scroll-padding-inline: var(--bush-gutter);
   }
 
   .cards > bio-card {
-    scroll-snap-align: center;
+    scroll-snap-align: start;
   }
 }
 
 @media (min-width: 768px) and (max-width: 1099px) {
   .cards:has(> bio-card:nth-child(3)) {
-    grid-auto-columns: min(calc(100% - 48px), 464px);
+    grid-auto-columns: min(85%, 464px);
     justify-content: safe center;
-    gap: 16px;
-    padding: 32px 24px;
+    padding-inline: var(--bush-gutter);
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
-    scroll-padding-inline: 24px;
+    scroll-padding-inline: var(--bush-gutter);
   }
 
   .cards:has(> bio-card:nth-child(3)) > bio-card {
-    scroll-snap-align: center;
+    scroll-snap-align: start;
   }
 }
 
-/* Stagger the cards' entrance: <bio-card> reads this delay (see bio-card.js) */
-.cards > bio-card:nth-child(1) { --bio-card-reveal-delay: 150ms; }
-.cards > bio-card:nth-child(2) { --bio-card-reveal-delay: 300ms; }
-.cards > bio-card:nth-child(3) { --bio-card-reveal-delay: 450ms; }
-.cards > bio-card:nth-child(4) { --bio-card-reveal-delay: 600ms; }
+/* Alternate the big leaf corner and the photo blob down the list, like .bush-alt and .bush-blob--b and --c */
+.cards > bio-card:nth-child(3n + 2) {
+  --bio-card-radius: var(--bush-leaf-tl);
+  --bio-card-blob: var(--bush-blob-b);
+  --bio-card-blob-back: var(--bush-blob-back-b);
+  --bio-card-blob-tint: var(--bush-blob-tint-wattle);
+  --bio-card-blob-turn: 6deg;
+}
 
-/* Motion (see DESIGN.md): the hills rise, the sun comes up then slowly breathes */
+.cards > bio-card:nth-child(3n) {
+  --bio-card-radius: var(--bush-leaf-bl);
+  --bio-card-blob: var(--bush-blob-c);
+  --bio-card-blob-back: var(--bush-blob-back-c);
+  --bio-card-blob-tint: var(--bush-blob-tint-ochre);
+  --bio-card-blob-turn: -4deg;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .cards {
     scroll-behavior: smooth;
-  }
-
-  .home::before {
-    animation:
-      sun-rise 1.6s cubic-bezier(0.22, 1, 0.36, 1) backwards,
-      sun-breathe 9s ease-in-out 1.6s infinite alternate;
-  }
-
-  .home::after {
-    animation: hills-rise 1.1s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-  }
-}
-
-@keyframes sun-rise {
-  from {
-    opacity: 0;
-    transform: translateY(-12%) scale(0.85);
-  }
-}
-
-/* scaleY only: growing sideways would push past the page edge and add a scrollbar */
-@keyframes sun-breathe {
-  to {
-    opacity: 0.7;
-    transform: scaleY(1.1);
-  }
-}
-
-/* scaleY, not translateY: sliding up from below the page would add a scrollbar */
-@keyframes hills-rise {
-  from {
-    opacity: 0;
-    transform: scaleY(0.3);
   }
 }

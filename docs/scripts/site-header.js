@@ -1,14 +1,18 @@
 /**
  * Site header web component by Kirill Mamaev - kirill@mamaev.net
  *
- * <site-header heading="mamaev.net"> shows the site title as an <h1>,
- * centred horizontally and stuck to the top of the page while it scrolls.
+ * <site-header heading="mamaev.net" logo="icon-192.png"> is the Australian Bush header bar:
+ * the logo and the site title (an <h1>) on the left, a light and dark theme switch
+ * on the right, stuck to the top of the page while it scrolls.
  *
  * Attributes:
- *   heading - the title text
+ *   heading      - the title text
+ *   logo         - optional logo image URL, shown before the title. Decorative: the title names the site
+ *   theme-switch - shows the <theme-switch>. On by default. Set theme-switch="false" to hide it.
  *
- * The page loads the Comfortaa font (fonts must be registered by the document,
- * not inside a shadow root). Without it, the title falls back to sans-serif.
+ * The page loads tokens.css and the Comfortaa font (fonts must be registered by the document,
+ * not inside a shadow root). Comfortaa is the site's wordmark font. Without it, the title
+ * falls back to sans-serif.
  *
  * CSS custom properties:
  *   --site-header-color, --site-header-background, --site-header-font-size
@@ -16,83 +20,106 @@
  * License: MIT
  */
 
-import { LitElement, html, css } from './vendor/lit-core-3.3.1.min.js';
+import { LitElement, html, css, nothing } from './vendor/lit-core-3.3.1.min.js';
+import './theme-switch.js';
 
 export class SiteHeader extends LitElement {
   static properties = {
     heading: { type: String },
+    logo: { type: String },
+    // True unless the attribute is "false", so the switch shows by default
+    themeSwitch: {
+      attribute: 'theme-switch',
+      converter: { fromAttribute: (value) => value !== 'false' },
+    },
   };
 
   static styles = css`
-    /* The host is sticky, not the <h1>: sticky only works within the parent's box */
-    /*
-     * Australian Bush theme (see DESIGN.md): deep gum heading, slightly tightened and
-     * balanced, with a gum-leaf sprig. The font stays Comfortaa.
-     */
+    /* The host is sticky, not the bar inside it: sticky only works within the parent's box */
     :host {
-      --site-header-color: #2f4a3a; /* deep gum (9.1:1 on warm white) */
-      --site-header-ornament: #5e7d6b; /* eucalyptus: decoration only */
-      --site-header-background: #fbf7f0; /* warm white */
-      --site-header-font-size: clamp(2rem, 6vw, 3rem);
+      --site-header-color: var(--bush-heading);
+      --site-header-background: var(--bush-bg);
+      --site-header-font-size: clamp(1.45rem, 1.2rem + 1vw, 1.9rem);
 
       display: block;
       position: sticky;
       top: 0;
-      z-index: 1;
-      /* Fades into the page at the bottom, so the sun glow has no hard edge */
-      background: linear-gradient(to bottom, var(--site-header-background) 60%, transparent);
+      z-index: var(--bush-z-header);
+      background: var(--site-header-background);
+      border-bottom: 1px solid var(--bush-border);
+    }
+
+    /* Centred wrap, like the rest of the design: min(1200px, 100% - 2 x gutter) */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--bush-space-4);
+      box-sizing: border-box;
+      width: min(var(--bush-wrap), 100% - 2 * var(--bush-gutter));
+      min-height: 92px;
+      margin-inline: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--bush-space-3);
+      min-width: 0;
+    }
+
+    .logo {
+      flex: none;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
     }
 
     h1 {
       margin: 0;
-      padding: 16px 16px 8px;
+      overflow: hidden;
       color: var(--site-header-color);
       font-family: 'Comfortaa', sans-serif;
       font-size: var(--site-header-font-size);
       font-weight: 700;
       line-height: 1.2;
       letter-spacing: -0.01em;
-      text-align: center;
-      text-wrap: balance;
+      white-space: nowrap;
+      text-overflow: ellipsis;
     }
 
-    /* Leaf-and-gumnut sprig after the title */
-    .sprig {
-      width: 0.62em;
-      height: 0.62em;
-      margin-left: 0.12em;
-      color: var(--site-header-ornament);
-      /* Raised with relative positioning, which doesn't grow the line box */
-      position: relative;
-      top: -0.24em;
-      vertical-align: middle;
+    .theme-switch {
+      flex: none;
     }
 
-    /* Motion (see DESIGN.md): the title drops in, then the sprig sways like a leaf in a breeze */
+    @media (max-width: 639px) {
+      header {
+        min-height: 80px;
+      }
+
+      .logo {
+        width: 40px;
+        height: 40px;
+      }
+    }
+
+    /* Motion: the title drops in (the design's one title moment per page) */
     @media (prefers-reduced-motion: no-preference) {
-      h1 {
-        animation: title-drop 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-      }
-
-      .sprig {
-        transform-origin: 12% 94%; /* the base of the stem */
-        animation: sprig-sway 5s ease-in-out 0.8s infinite alternate;
+      .brand {
+        animation: title-in 800ms var(--bush-ease) backwards;
       }
     }
 
-    @keyframes title-drop {
+    @keyframes title-in {
       from {
         opacity: 0;
-        transform: translateY(-12px);
+        translate: 0 -12px;
       }
     }
 
-    @keyframes sprig-sway {
-      from {
-        rotate: -6deg;
-      }
-      to {
-        rotate: 8deg;
+    @media print {
+      :host {
+        position: static;
       }
     }
   `;
@@ -100,19 +127,18 @@ export class SiteHeader extends LitElement {
   constructor() {
     super();
     this.heading = '';
+    this.logo = '';
+    this.themeSwitch = true;
   }
 
   render() {
     return html`
       <header>
-        <h1>
-          ${this.heading}<svg class="sprig" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-            <path d="M4 30C10 22 16 15 28 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-            <path d="M15 18C9 13 9 6 13 2C17 7 18 13 15 18Z" fill="currentColor" />
-            <path d="M21 11C21 5 25 2 31 1C30 7 27 10 21 11Z" fill="currentColor" />
-            <circle cx="22" cy="19" r="2.6" fill="currentColor" />
-          </svg>
-        </h1>
+        <div class="brand">
+          ${this.logo ? html`<img class="logo" src=${this.logo} alt="" width="48" height="48" />` : nothing}
+          <h1>${this.heading}</h1>
+        </div>
+        ${this.themeSwitch ? html`<theme-switch class="theme-switch"></theme-switch>` : nothing}
       </header>
     `;
   }
