@@ -75,6 +75,7 @@ export class BioCard extends LitElement {
       --bio-card-blob-back: var(--bush-blob-back-a);
       --bio-card-blob-tint: var(--bush-blob-tint-euc);
       --bio-card-blob-turn: -7deg;
+      --bio-card-blob-spin: 48s; /* one full turn of the tinted blob */
 
       /* Flex column so the card fills the host when the page stretches it to the tallest card */
       display: flex;
@@ -370,6 +371,7 @@ export class BioCard extends LitElement {
      *   Each card starts its sway at a random point (--bio-card-leaf-delay, a negative delay set
      *   when the card connects), so the leaves on a page never move in step.
      * - The tinted blob behind the photo spins slowly all the time (rotate, on top of its tilt).
+     *   It also starts at a random point (--bio-card-blob-delay), so the blobs never turn in step.
      */
     @media (prefers-reduced-motion: no-preference) {
       .leaf {
@@ -377,7 +379,7 @@ export class BioCard extends LitElement {
       }
 
       .avatar-frame::before {
-        animation: blob-spin 48s linear infinite;
+        animation: blob-spin var(--bio-card-blob-spin) linear var(--bio-card-blob-delay, 0s) infinite;
       }
     }
 
@@ -427,9 +429,15 @@ export class BioCard extends LitElement {
   connectedCallback() {
     super.connectedCallback();
     this.#updateFilledSlots();
-    // Start the leaf sway at a random point in its loop, so cards don't sway in step
-    if (!this.style.getPropertyValue('--bio-card-leaf-delay')) {
-      this.style.setProperty('--bio-card-leaf-delay', `calc(var(--bush-dur-sway) * -${Math.random().toFixed(3)})`);
+    // Start the leaf sway and the blob spin at random points in their loops, so cards don't move in step
+    this.#randomStart('--bio-card-leaf-delay', 'var(--bush-dur-sway)');
+    this.#randomStart('--bio-card-blob-delay', 'var(--bio-card-blob-spin)');
+  }
+
+  // A negative delay of a random fraction of the loop, unless the page has set one
+  #randomStart(property, duration) {
+    if (!this.style.getPropertyValue(property)) {
+      this.style.setProperty(property, `calc(${duration} * -${Math.random().toFixed(3)})`);
     }
   }
 
